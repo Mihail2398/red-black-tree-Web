@@ -12,6 +12,7 @@ namespace red_black_tree_Web.Controllers
 
         public IActionResult Index(int? searchValue)
         {
+            ViewBag.Message = TempData["Message"];
             ViewBag.TreeJson = JsonSerializer.Serialize(_tree.Root);
 
             if (searchValue.HasValue)
@@ -51,6 +52,16 @@ namespace red_black_tree_Web.Controllers
         public IActionResult GenerateRandom()
         {
             _tree.GenerateRandom(10);
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost]
+        public IActionResult Delete(int value)
+        {
+            bool deleted = _tree.Delete(value);
+            TempData["Message"] = deleted
+                ? $"Узел {value} удалён."
+                : $"Число {value} не найдено в дереве.";
             return RedirectToAction("Index");
         }
     }

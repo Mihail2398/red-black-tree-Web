@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.Eventing.Reader;
 using System.Linq;
 using System.Net.Mail;
 using System.Text;
@@ -260,7 +261,210 @@ namespace red_black_tree_Web
             }
         }
 
+        private Node Minimum(Node node)
+        {
+            while (node.Left != null)
+            {
+                node = node.Left;
+            }
+            return node;
+        }
+
+        private void Transplant(Node u, Node? v)
+        {
+            if (u.Parent == null)
+                Root = v;
+            else if (u == u.Parent.Left)
+                u.Parent.Left = v;
+            else
+                u.Parent.Right = v;
+
+            if (v != null)
+                v.Parent = u.Parent;
+        }
+
+        private bool IsBlack(Node? node) => node == null || node.Color == NodeColor.Black;
+
+        public bool Delete (int value)
+        {
+            Node? target = Search(value);
+            if (target == null) return false;
+            Node removed = target;
+            NodeColor removedOriginalColor = removed.Color;
+            Node? child;
+            Node? parent;
+
+            if (target.Left == null)
+            {
+                child = target.Right;
+                parent = target.Parent;
+                Transplant (target, target.Right);
+            }
+            else if (target.Right == null)
+            {
+                child = target.Left;
+                parent = target.Parent;
+                Transplant(target, target.Left);
+            }
+            else
+            {
+                removed = Minimum(target.Right);
+                removedOriginalColor = removed.Color;
+                child = removed.Right;
+
+                if (removed.Parent == target)
+                {
+                    parent = removed;
+                }
+                else
+                {
+                    parent = removed.Parent;
+                    Transplant(removed , removed.Right);
+                    removed.Right = target.Right;
+                    removed.Right.Parent = removed;
+                }
+
+                Transplant(target, removed);
+                removed.Left = target.Left;
+                removed.Left.Parent = removed;
+                removed.Color = target.Color;
+            }
+
+            if (removedOriginalColor == NodeColor.Black)
+            {
+                FixDelete(child, parent);
+            }
+            return true;
+
+        }
+
+        private void FixDelete(Node? child, Node? parent)
+        {
+            while (child != Root && IsBlack(child) && parent != null)
+            {
+                if (child == parent.Left)
+                {
+                    Node? sibling = parent.Right;
+
+                    if (sibling == null)
+                    {
+                        child = parent;
+                        parent = child.Parent;
+                        continue;
+                    }
+                    if (sibling.Color == NodeColor.Red)
+                    {
+                        sibling.Color = NodeColor.Black;
+                        parent.Color = NodeColor.Red;
+                        RotateLeft(parent);
+                        sibling = parent.Right;
+                        if (sibling == null)
+                        {
+                            child = parent;
+                            parent = child.Parent;
+                            continue;
+                        } 
+                    }
+
+                    if (IsBlack(sibling.Left) && IsBlack(sibling.Right))
+                    {
+                        sibling.Color = NodeColor.Red;
+                        child = parent;
+                        parent = child.Parent;
+                    }
+                    else
+                    {
+                        if (IsBlack(sibling.Right))
+                        {
+                            if (sibling.Left != null)
+                            {
+                                sibling.Left.Color = NodeColor.Black;
+                            }
+
+                            sibling.Color = NodeColor.Red;
+                            RotateRight(sibling);
+                            sibling = parent.Right;
+                        }
+
+                        if (sibling != null)
+                        {
+                            sibling.Color = parent.Color;
+                            if (sibling.Right != null)
+                            {
+                                sibling.Right.Color = NodeColor.Black;
+                            }
+                        }
+
+                        parent.Color = NodeColor.Black;
+                        RotateLeft(parent);
+                        child = Root;
+                        parent = null;
+
+                    }
+                }
+                else
+                {
+                    Node? sibling = parent.Left;
+
+                    if (sibling == null)
+                    {
+                        child = parent;
+                        parent = child.Parent;
+                        continue;
+                    }
+
+                    if (sibling.Color == NodeColor.Red)
+                    {
+                        sibling.Color = NodeColor.Black;
+                        parent.Color = NodeColor.Red;
+                        RotateRight(parent);
+                        sibling = parent.Left;
+                        if (sibling == null)
+                        {
+                            child = parent;
+                            parent = child.Parent;
+                            continue;
+                        }
+                    }
+
+                    if (IsBlack(sibling.Left) && IsBlack(sibling.Right))
+                    {
+                        sibling.Color = NodeColor.Red;
+                        child = parent;
+                        parent = child.Parent;
+                    }
+                    else
+                    {
+                        if (IsBlack(sibling.Left))
+                        {
+                            if (sibling.Right != null)
+                                sibling.Right.Color = NodeColor.Black;
+                            sibling.Color = NodeColor.Red;
+                            RotateLeft(sibling);
+                            sibling = parent.Left;
+                        }
+
+                       
+                        if (sibling != null)
+                        {
+                            sibling.Color = parent.Color;
+                            if (sibling.Left != null)
+                                sibling.Left.Color = NodeColor.Black;
+                        }
+                        parent.Color = NodeColor.Black;
+                        RotateRight(parent);
+                        child = Root;
+                        parent = null;
+                    }
+                }
+            
+            }
+            if (child != null)
+                child.Color = NodeColor.Black;
+
+        }
+
 
     }
-    
+
 }
