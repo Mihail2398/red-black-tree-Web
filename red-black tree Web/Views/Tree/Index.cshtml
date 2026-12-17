@@ -15,8 +15,13 @@
         }
 
         .controls {
-            margin-bottom: 20px;
+            margin-bottom: 15px;
         }
+
+            .controls form {
+                display: inline-block;
+                margin: 5px;
+            }
 
         input[type="number"] {
             padding: 8px;
@@ -38,6 +43,25 @@
                 background-color: #34495e;
             }
 
+        .btn-danger {
+            background-color: #c0392b;
+        }
+
+            .btn-danger:hover {
+                background-color: #e74c3c;
+            }
+
+        .info-box {
+            margin: 10px auto;
+            max-width: 900px;
+            font-size: 15px;
+            color: #2c3e50;
+        }
+
+        .message {
+            font-weight: bold;
+        }
+
         svg {
             background-color: white;
             border: 1px solid #ccc;
@@ -53,12 +77,37 @@
             <input type="number" name="value" required placeholder="Введите число" autofocus />
             <button type="submit">Добавить</button>
         </form>
+
+        <form action="/Tree/Index" method="get">
+            <input type="number" name="searchValue" required placeholder="Найти число" />
+            <button type="submit">Найти</button>
+        </form>
+
+        <form action="/Tree/GenerateRandom" method="post">
+            <button type="submit">🎲 Случайные (10)</button>
+        </form>
+
+        <form action="/Tree/Clear" method="post">
+            <button type="submit" class="btn-danger">🧹 Очистить</button>
+        </form>
+    </div>
+
+    <div class="info-box">
+        @if (ViewBag.Message != null)
+        {
+            <p class="message">@ViewBag.Message</p>
+        }
+        @if (!string.IsNullOrEmpty(ViewBag.InOrder))
+        {
+            <p><strong>Обход по возрастанию (In-Order):</strong> @ViewBag.InOrder</p>
+        }
     </div>
 
     <svg id="treeCanvas" width="900" height="500"></svg>
 
     <script>
         const treeData = @Html.Raw(ViewBag.TreeJson ?? "null");
+        const foundValue = @(ViewBag.FoundValue ?? "null");
         const svg = document.getElementById("treeCanvas");
         const svgNS = "http://www.w3.org/2000/svg";
 
@@ -93,12 +142,14 @@
             }
 
             const isRed = node.Color === 0 || node.Color === "Red";
+            const isFound = node.Value === foundValue;
+
             svg.appendChild(createSvgElement("circle", {
                 cx: x, cy: y, r: 22,
                 fill: isRed ? "#e74c3c" : "#2c3e50",
-                stroke: "#1a252f", "stroke-width": 2
+                stroke: isFound ? "#f1c40f" : "#1a252f",
+                "stroke-width": isFound ? 5 : 2
             }));
-
 
             const text = createSvgElement("text", {
                 x: x, y: y + 5,

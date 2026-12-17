@@ -216,6 +216,50 @@ namespace red_black_tree_Web
             }
         }
 
+        public Node? Search(int value)
+        {
+            Node? current = Root;
+            while (current != null)
+            {
+                if (value == current.Value)
+                {
+                    return current;
+                }
+                current = value < current.Value ? current.Left : current.Right;
+
+            }
+            return null;
+        }
+
+        public void Clear()
+        {
+            Root = null;
+        }
+
+        public List<int> GetInOrder()
+        {
+            var result = new List<int>();
+            InOrderTraversal(Root, result);
+            return result;
+        }
+
+        private void InOrderTraversal(Node? node, List<int> result)
+        {
+            if (node == null) return;
+            InOrderTraversal(node.Left, result);
+            result.Add(node.Value);
+            InOrderTraversal(node.Right, result);
+        }
+
+        public void GenerateRandom(int count)
+        {
+            var rnd = new Random();
+            for (int i = 0; i < count; i++)
+            {
+                Insert(rnd.Next(1, 100));
+            }
+        }
+
 
     }
     
