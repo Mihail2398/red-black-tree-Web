@@ -5,9 +5,9 @@ using System.Net.Mail;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace red_black_tree_console
+namespace red_black_tree_Web 
 {
-    internal class RedBlackTree
+    public class RedBlackTree
     {
         public Node? Root {  get; set; }
 
